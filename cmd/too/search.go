@@ -21,13 +21,16 @@ var searchCmd = &cobra.Command{
 		// Get collection path from flag
 		collectionPath := resolveDataPath(cmd)
 
-		// Get case-sensitive flag (not currently used in unified command)
-		// caseSensitive, _ := cmd.Flags().GetBool("case-sensitive")
+		caseSensitive, err := cmd.Flags().GetBool("case-sensitive")
+		if err != nil {
+			return err
+		}
 
 		// Call business logic using unified command
 		opts := map[string]interface{}{
 			"collectionPath": collectionPath,
 			"query":          query,
+			"caseSensitive":  caseSensitive,
 		}
 		result, err := too.ExecuteUnifiedCommand("search", []string{query}, opts)
 		if err != nil {

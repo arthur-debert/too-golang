@@ -153,6 +153,27 @@ func TestCommandExecutionWithOptions(t *testing.T) {
 	})
 }
 
+func TestSearchCaseSensitive(t *testing.T) {
+	opts := map[string]interface{}{"collectionPath": createTestDB(t)}
+	executeCommand(t, "add", []string{"Ship"}, opts)
+	executeCommand(t, "add", []string{"lower ship"}, opts)
+
+	result := executeCommand(t, "search", []string{"ship"}, opts)
+	assert.Len(t, result.AllTodos, 2)
+	assert.Equal(t, "Found 2 matches", result.Message)
+
+	opts["caseSensitive"] = true
+	for query, want := range map[string]string{"ship": "lower ship", "Ship": "Ship"} {
+		result = executeCommand(t, "search", []string{query}, opts)
+		require.Len(t, result.AllTodos, 1)
+		assert.Equal(t, want, result.AllTodos[0].Text)
+		assert.Equal(t, "Found 1 match", result.Message)
+	}
+	result = executeCommand(t, "search", []string{"SHIP"}, opts)
+	assert.Empty(t, result.AllTodos)
+	assert.Equal(t, "Found 0 matches", result.Message)
+}
+
 // Test multi-todo operations
 func TestMultiTodoOperations(t *testing.T) {
 	t.Run("complete multiple todos", func(t *testing.T) {

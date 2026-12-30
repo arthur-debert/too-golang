@@ -214,6 +214,11 @@ func (e *NanoEngine) Search(query string, showAll bool) ([]*models.Todo, error) 
 	return e.adapter.Search(query, showAll)
 }
 
+// SearchWithCase optionally requires an exact-case substring.
+func (e *NanoEngine) SearchWithCase(query string, showAll, caseSensitive bool) ([]*models.Todo, error) {
+	return e.adapter.SearchWithCase(query, showAll, caseSensitive)
+}
+
 // ResolveReference converts a user-facing ID to UUID
 // Supports both position paths (1, 1.2, etc) and free text search
 func (e *NanoEngine) ResolveReference(ref string) (string, error) {

@@ -264,7 +264,8 @@ func ExecuteUnifiedCommand(cmdName string, args []string, opts map[string]interf
 			showAll = true
 		}
 		
-		searchResults, err := engine.Search(query, showAll)
+		caseSensitive, _ := opts["caseSensitive"].(bool)
+		searchResults, err := engine.SearchWithCase(query, showAll, caseSensitive)
 		if err != nil {
 			return nil, err
 		}

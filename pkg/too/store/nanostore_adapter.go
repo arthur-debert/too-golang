@@ -219,6 +219,12 @@ func (n *NanoStoreAdapter) List(showAll bool) ([]*models.Todo, error) {
 
 // Search finds todos matching the query
 func (n *NanoStoreAdapter) Search(query string, showAll bool) ([]*models.Todo, error) {
+	return n.SearchWithCase(query, showAll, false)
+}
+
+// SearchWithCase filters on the original title and body before converting
+// documents to todos. NanoStore's native search ignores case.
+func (n *NanoStoreAdapter) SearchWithCase(query string, showAll, caseSensitive bool) ([]*models.Todo, error) {
 	opts := nanostore.ListOptions{
 		FilterBySearch: query,
 		Filters:        make(map[string]interface{}),
@@ -232,9 +238,11 @@ func (n *NanoStoreAdapter) Search(query string, showAll bool) ([]*models.Todo, e
 		return nil, fmt.Errorf("failed to search todos: %w", err)
 	}
 
-	todos := make([]*models.Todo, len(docs))
-	for i, doc := range docs {
-		todos[i] = n.documentToTodo(doc)
+	todos := make([]*models.Todo, 0, len(docs))
+	for _, doc := range docs {
+		if !caseSensitive || strings.Contains(doc.Title, query) || strings.Contains(doc.Body, query) {
+			todos = append(todos, n.documentToTodo(doc))
+		}
 	}
 
 	return todos, nil
